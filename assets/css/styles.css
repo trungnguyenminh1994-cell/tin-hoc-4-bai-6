@@ -1,5 +1,6 @@
 /* Phiêu Lưu Tin Học 4: Cùng Bạn Đến Trường
  * Uses Design System tokens (--th4-*) strictly. WCAG 2.2 AA contrast & 48px targets.
+ * Enhanced with joyful kid illustrations & lively micro-animations (prefers-reduced-motion safe).
  */
 
 *,
@@ -18,12 +19,14 @@ html[data-classroom="true"] {
 }
 
 body {
+  position: relative;
   margin: 0;
   font-family: var(--th4-font-family-base);
   color: var(--th4-text-primary);
-  background: linear-gradient(180deg, #E0F2FE 0%, var(--th4-surface-subtle) 280px, var(--th4-surface-subtle) 100%);
+  background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 220px, var(--th4-surface-subtle) 520px, var(--th4-surface-subtle) 100%);
   min-height: 100vh;
   line-height: 1.55;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -48,6 +51,180 @@ a:focus-visible,
 input:focus-visible {
   outline: none;
   box-shadow: var(--th4-focus-ring);
+}
+
+/* ==================== AMBIENT FLOATING SKY & DOODLES ==================== */
+.th4-sky-doodles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.th4-doodle {
+  position: absolute;
+  opacity: 0.78;
+}
+
+.th4-doodle--sun {
+  top: 84px;
+  right: 24px;
+  width: 78px;
+  height: 78px;
+  animation: th4FloatSlow 5.5s ease-in-out infinite;
+}
+
+.th4-sun-rays {
+  transform-origin: 42px 42px;
+  animation: th4SpinSlow 24s linear infinite;
+}
+
+.th4-doodle--cloud-1 {
+  top: 104px;
+  left: 3%;
+  width: 112px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  animation: th4DriftRight 34s linear infinite;
+}
+
+.th4-doodle--cloud-1::before,
+.th4-doodle--cloud-1::after,
+.th4-doodle--cloud-2::before,
+.th4-doodle--cloud-2::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+}
+
+.th4-doodle--cloud-1::before { width: 48px; height: 48px; top: -22px; left: 18px; }
+.th4-doodle--cloud-1::after { width: 34px; height: 34px; top: -14px; right: 18px; }
+
+.th4-doodle--cloud-2 {
+  top: 180px;
+  left: 62%;
+  width: 88px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 999px;
+  animation: th4DriftRight 44s linear infinite reverse;
+}
+
+.th4-doodle--cloud-2::before { width: 36px; height: 36px; top: -16px; left: 14px; }
+.th4-doodle--cloud-2::after { width: 26px; height: 26px; top: -10px; right: 12px; }
+
+.th4-doodle--sparkle-l {
+  top: 340px;
+  left: 14px;
+  font-size: 2rem;
+  animation: th4Twinkle 3.2s ease-in-out infinite;
+}
+
+.th4-doodle--sparkle-r {
+  top: 460px;
+  right: 18px;
+  font-size: 1.8rem;
+  animation: th4Twinkle 3.8s ease-in-out 1.1s infinite;
+}
+
+.th4-doodle--plane {
+  top: 250px;
+  left: 16px;
+  font-size: 1.9rem;
+  animation: th4FloatSlow 4.8s ease-in-out 0.6s infinite;
+}
+
+/* ==================== FX PARTICLE & CONFETTI LAYER ==================== */
+.th4-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1500;
+  overflow: hidden;
+}
+
+.th4-fx-spark {
+  position: fixed;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: th4SparkFly 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.th4-fx-float {
+  position: fixed;
+  font-family: var(--th4-font-family-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--th4-green-700);
+  text-shadow: 0 2px 0 #FFFFFF, 0 0 8px #FFFFFF;
+  transform: translate(-50%, -50%);
+  animation: th4FloatUp 1050ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.th4-fx-confetti {
+  position: fixed;
+  top: -18px;
+  width: 11px;
+  height: 16px;
+  border-radius: 3px;
+  animation: th4ConfettiFall var(--fall-dur, 2.2s) ease-in var(--delay, 0s) forwards;
+}
+
+/* ==================== INTERACTIVE ROBOT MASCOT COMPANION ==================== */
+.th4-mascot-widget {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: var(--th4-z-floating);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.th4-mascot-bubble {
+  max-width: 220px;
+  background: #FFFFFF;
+  border: 3px solid var(--th4-primary-900);
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--th4-text-primary);
+  box-shadow: var(--th4-shadow-md);
+  animation: th4PopIn 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+}
+
+.th4-mascot-btn {
+  width: 78px;
+  height: 82px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 8px 14px rgba(37, 99, 235, 0.25));
+  animation: th4FloatSlow 3.4s ease-in-out infinite;
+  transition: transform 180ms ease;
+}
+
+.th4-mascot-btn:hover {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+.th4-mascot-btn--cheer {
+  animation: th4CheerJump 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+}
+
+.th4-mascot-btn--wiggle {
+  animation: th4Wiggle 420ms ease-in-out;
 }
 
 /* Skip link */
@@ -107,6 +284,11 @@ input:focus-visible {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.th4-brand:hover .th4-brand__logo {
+  transform: rotate(-8deg) scale(1.08);
 }
 
 .th4-brand__title {
@@ -145,6 +327,10 @@ input:focus-visible {
   font-size: 0.95rem;
 }
 
+.th4-star-pill--pop {
+  animation: th4PopIn 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .th4-star-svg {
   width: 22px;
   height: 22px;
@@ -172,6 +358,7 @@ input:focus-visible {
 .th4-icon-btn:hover {
   background: var(--th4-surface-brand-subtle);
   border-color: var(--th4-primary-900);
+  transform: translateY(-1px);
 }
 
 .th4-icon-btn[aria-pressed="true"] {
@@ -182,6 +369,8 @@ input:focus-visible {
 
 /* Teacher Quick Bar */
 .th4-teacher-bar {
+  position: relative;
+  z-index: 10;
   background: var(--th4-surface-brand-subtle);
   border-bottom: 2px solid var(--th4-primary-900);
 }
@@ -219,6 +408,11 @@ input:focus-visible {
   font-weight: 700;
   font-size: 0.84rem;
   cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.th4-chip-btn:hover {
+  transform: translateY(-1px);
 }
 
 .th4-chip-btn[aria-current="page"] {
@@ -228,9 +422,15 @@ input:focus-visible {
 
 /* Main Stage Shell */
 .th4-main {
+  position: relative;
+  z-index: 2;
   max-width: var(--th4-layout-wide);
   margin: 0 auto;
-  padding: var(--th4-space-6) var(--th4-layout-gutter) var(--th4-space-14);
+  padding: var(--th4-space-6) var(--th4-layout-gutter) var(--th4-space-8);
+}
+
+.th4-stage-enter {
+  animation: th4StageIn 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Buttons — Tactile 3D game feel, WCAG AA contrast */
@@ -247,7 +447,7 @@ input:focus-visible {
   border: 2px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: transform var(--th4-duration-fast), box-shadow var(--th4-duration-fast), background var(--th4-duration-fast);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease, background 160ms ease;
 }
 
 .th4-btn--primary {
@@ -258,11 +458,11 @@ input:focus-visible {
 
 .th4-btn--primary:hover:not(:disabled) {
   background: var(--th4-btn-primary-bg-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.02);
 }
 
 .th4-btn--primary:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.98);
   box-shadow: 0 1px 0 var(--th4-btn-primary-bg-hover);
 }
 
@@ -274,7 +474,7 @@ input:focus-visible {
 
 .th4-btn--success:hover:not(:disabled) {
   background: #166534;
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.02);
 }
 
 .th4-btn--amber {
@@ -285,7 +485,7 @@ input:focus-visible {
 
 .th4-btn--amber:hover:not(:disabled) {
   background: #EAB308;
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.02);
 }
 
 .th4-btn--secondary {
@@ -298,6 +498,7 @@ input:focus-visible {
 .th4-btn--secondary:hover:not(:disabled) {
   background: var(--th4-grey-100);
   border-color: var(--th4-grey-700);
+  transform: translateY(-2px);
 }
 
 .th4-btn:disabled {
@@ -310,7 +511,7 @@ input:focus-visible {
 
 /* Cards & Panels */
 .th4-panel {
-  background: var(--th4-surface-card);
+  background: rgba(255, 255, 255, 0.96);
   border: 2px solid var(--th4-border-subtle);
   border-radius: var(--th4-radius-xl);
   padding: var(--th4-space-6);
@@ -349,13 +550,54 @@ input:focus-visible {
   color: var(--th4-text-error);
 }
 
+/* Illustrated Story Picture Frames (PPTX artwork) */
+.th4-picture-card {
+  border-radius: var(--th4-radius-lg);
+  overflow: hidden;
+  border: 3px solid var(--th4-primary-100);
+  background: #FFFFFF;
+  box-shadow: var(--th4-shadow-sm);
+  margin-bottom: var(--th4-space-4);
+}
+
+.th4-picture-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.th4-picture-card__cap {
+  padding: 8px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--th4-text-secondary);
+  background: var(--th4-surface-subtle);
+  border-top: 2px solid var(--th4-border-subtle);
+}
+
+.th4-kids-banner {
+  display: flex;
+  justify-content: center;
+  margin: var(--th4-space-4) auto 0;
+}
+
+.th4-kids-banner img {
+  max-width: min(560px, 100%);
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(37, 99, 235, 0.14));
+  animation: th4KidsBob 3.6s ease-in-out infinite;
+}
+
 /* Home Hero & Avatar Picker */
 .th4-hero {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1.2fr 0.9fr;
   gap: var(--th4-space-6);
   align-items: center;
-  background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 65%, #FEF3C7 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 58%, #FEF3C7 100%);
   border: 3px solid var(--th4-primary-100);
   border-radius: var(--th4-radius-xl);
   padding: var(--th4-space-8);
@@ -384,8 +626,8 @@ input:focus-visible {
 }
 
 .th4-avatar-box {
-  background: rgba(255, 255, 255, 0.9);
-  border: 2px solid var(--th4-border-subtle);
+  background: rgba(255, 255, 255, 0.94);
+  border: 3px solid var(--th4-primary-100);
   border-radius: var(--th4-radius-lg);
   padding: var(--th4-space-5);
 }
@@ -412,11 +654,11 @@ input:focus-visible {
   border: 3px solid var(--th4-border-subtle);
   background: var(--th4-surface-card);
   cursor: pointer;
-  transition: transform var(--th4-duration-fast), border-color var(--th4-duration-fast);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease;
 }
 
 .th4-avatar-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px) scale(1.03);
   border-color: var(--th4-primary-900);
 }
 
@@ -424,6 +666,10 @@ input:focus-visible {
   border-color: var(--th4-primary-900);
   background: var(--th4-surface-brand-subtle);
   box-shadow: var(--th4-shadow-sm);
+}
+
+.th4-avatar-card[aria-pressed="true"] svg {
+  animation: th4GentleBob 2.4s ease-in-out infinite;
 }
 
 .th4-avatar-card svg {
@@ -464,13 +710,17 @@ input:focus-visible {
   border-radius: var(--th4-radius-lg);
   padding: var(--th4-space-5);
   box-shadow: var(--th4-shadow-sm);
-  transition: transform var(--th4-duration-fast), border-color var(--th4-duration-fast), box-shadow var(--th4-duration-fast);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .th4-station-card--unlocked:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px) rotate(-0.5deg);
   border-color: var(--th4-primary-900);
   box-shadow: var(--th4-shadow-md);
+}
+
+.th4-station-card--unlocked:hover .th4-station-icon {
+  transform: scale(1.12) rotate(6deg);
 }
 
 .th4-station-card--done {
@@ -479,7 +729,7 @@ input:focus-visible {
 }
 
 .th4-station-card--locked {
-  opacity: 0.72;
+  opacity: 0.74;
   background: var(--th4-grey-100);
 }
 
@@ -490,16 +740,29 @@ input:focus-visible {
   gap: var(--th4-space-2);
 }
 
+.th4-station-icon-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.th4-station-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .th4-station-num {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--th4-radius-round);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--th4-font-family-display);
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1rem;
   background: var(--th4-surface-brand);
   color: var(--th4-text-inverse);
 }
@@ -519,7 +782,7 @@ input:focus-visible {
 
 .th4-station-card__title {
   font-size: 1.2rem;
-  margin-top: var(--th4-space-2);
+  margin-top: var(--th4-space-3);
 }
 
 .th4-station-card__desc {
@@ -544,18 +807,19 @@ input:focus-visible {
 
 .th4-progress-track {
   width: 100%;
-  height: 14px;
+  height: 16px;
   background: var(--th4-grey-200);
   border-radius: var(--th4-radius-pill);
   overflow: hidden;
   margin-bottom: var(--th4-space-5);
+  border: 2px solid var(--th4-border-subtle);
 }
 
 .th4-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--th4-primary-900), #38BDF8);
+  background: linear-gradient(90deg, var(--th4-primary-900), #38BDF8, #4ADE80);
   border-radius: var(--th4-radius-pill);
-  transition: width 320ms var(--th4-easing-standard);
+  transition: width 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Stage 1: App Store Sorting Game */
@@ -573,12 +837,18 @@ input:focus-visible {
   padding: var(--th4-space-6);
   text-align: center;
   box-shadow: var(--th4-shadow-md);
+  animation: th4PopIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.th4-store-card--wiggle {
+  animation: th4Wiggle 420ms ease-in-out;
 }
 
 .th4-store-card__icon {
   width: 96px;
   height: 96px;
   margin: 0 auto var(--th4-space-4);
+  animation: th4GentleBob 3s ease-in-out infinite;
 }
 
 .th4-store-card__name {
@@ -618,8 +888,9 @@ input:focus-visible {
 .th4-basket {
   border-radius: var(--th4-radius-lg);
   padding: var(--th4-space-4);
-  border: 2px dashed var(--th4-border-default);
+  border: 3px dashed var(--th4-border-default);
   background: var(--th4-surface-subtle);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-basket--free {
@@ -651,6 +922,7 @@ input:focus-visible {
   padding: 4px 12px;
   font-size: 0.85rem;
   font-weight: 700;
+  animation: th4PopIn 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Feedback Banner & Key Takeaway */
@@ -660,6 +932,7 @@ input:focus-visible {
   border-radius: var(--th4-radius-md);
   border: 2px solid transparent;
   font-weight: 700;
+  animation: th4PopIn 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-feedback--success {
@@ -672,6 +945,7 @@ input:focus-visible {
   background: var(--th4-surface-error);
   border-color: var(--th4-red-700);
   color: var(--th4-text-error);
+  animation: th4Wiggle 380ms ease-in-out;
 }
 
 .th4-memory-box {
@@ -680,6 +954,7 @@ input:focus-visible {
   border: 3px solid var(--th4-accent-500);
   border-radius: var(--th4-radius-lg);
   padding: var(--th4-space-5);
+  animation: th4PopIn 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-memory-box__eyebrow {
@@ -723,17 +998,18 @@ input:focus-visible {
   text-align: left;
   width: 100%;
   min-height: 92px;
-  transition: border-color var(--th4-duration-fast), transform var(--th4-duration-fast), background var(--th4-duration-fast);
+  transition: border-color 180ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease;
 }
 
 .th4-app-option:hover {
   border-color: var(--th4-primary-900);
-  transform: translateY(-2px);
+  transform: translateY(-3px) scale(1.01);
 }
 
 .th4-app-option[aria-pressed="true"] {
   border-color: var(--th4-primary-900);
   background: var(--th4-surface-brand-subtle);
+  transform: scale(1.02);
 }
 
 .th4-app-option--correct {
@@ -867,6 +1143,7 @@ input:focus-visible {
   font-size: 0.9rem;
   color: var(--th4-text-primary);
   box-shadow: 0 2px 0 #93C5FD;
+  transition: transform 140ms ease, background 140ms ease;
 }
 
 .th4-key--space {
@@ -877,8 +1154,8 @@ input:focus-visible {
   background: var(--th4-accent-500);
   border-color: var(--th4-amber-600);
   color: var(--th4-text-primary);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 0 var(--th4-amber-600);
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 5px 0 var(--th4-amber-600);
 }
 
 /* Stage 3: Comic Strip & Ethical Advisor */
@@ -894,6 +1171,7 @@ input:focus-visible {
   align-items: flex-end;
   gap: var(--th4-space-3);
   max-width: 780px;
+  animation: th4PopIn 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-bubble-row--right {
@@ -915,20 +1193,9 @@ input:focus-visible {
   box-shadow: var(--th4-shadow-sm);
 }
 
-.th4-bubble--blue {
-  background: #EFF6FF;
-  border-color: #93C5FD;
-}
-
-.th4-bubble--green {
-  background: #F0FDF4;
-  border-color: #86EFAC;
-}
-
-.th4-bubble--amber {
-  background: #FFFBEB;
-  border-color: #FCD34D;
-}
+.th4-bubble--blue { background: #EFF6FF; border-color: #93C5FD; }
+.th4-bubble--green { background: #F0FDF4; border-color: #86EFAC; }
+.th4-bubble--amber { background: #FFFBEB; border-color: #FCD34D; }
 
 .th4-bubble__name {
   font-weight: 800;
@@ -951,24 +1218,26 @@ input:focus-visible {
   background: var(--th4-surface-card);
   cursor: pointer;
   text-align: left;
-  transition: transform var(--th4-duration-fast), border-color var(--th4-duration-fast);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease;
 }
 
 .th4-reason-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--th4-primary-900);
 }
 
 .th4-reason-card--revealed {
   border-color: var(--th4-green-700);
   background: var(--th4-surface-success);
+  animation: th4PopIn 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-reason-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--th4-radius-round);
   background: var(--th4-surface-brand);
   color: var(--th4-text-inverse);
@@ -976,16 +1245,54 @@ input:focus-visible {
   margin-bottom: var(--th4-space-2);
 }
 
+.th4-reason-card--revealed .th4-reason-num {
+  background: var(--th4-green-700);
+}
+
 /* Stage 4: Cùng Bạn Đến Trường Road Scene */
 .th4-road-scene {
   position: relative;
-  height: 250px;
+  height: 270px;
   border-radius: var(--th4-radius-xl);
   overflow: hidden;
   border: 3px solid var(--th4-primary-100);
-  background: linear-gradient(180deg, #38BDF8 0%, #BAE6FD 56%, #4ADE80 56%, #22C55E 76%, #475569 76%, #334155 100%);
+  background: linear-gradient(180deg, #38BDF8 0%, #BAE6FD 54%, #4ADE80 54%, #22C55E 75%, #475569 75%, #334155 100%);
   margin-bottom: var(--th4-space-5);
   box-shadow: var(--th4-shadow-md);
+}
+
+.th4-scene-sun {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  width: 62px;
+  height: 62px;
+}
+
+.th4-scene-tree {
+  position: absolute;
+  bottom: 70px;
+  width: 52px;
+  transform-origin: bottom center;
+  animation: th4Sway 4.2s ease-in-out infinite;
+}
+
+.th4-scene-rainbow {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 240px;
+  height: 120px;
+  border-radius: 240px 240px 0 0;
+  border: 10px solid transparent;
+  box-shadow:
+    inset 0 8px 0 0 #EF4444,
+    inset 0 16px 0 0 #F59E0B,
+    inset 0 24px 0 0 #22C55E,
+    inset 0 32px 0 0 #3B82F6;
+  opacity: 0.85;
+  animation: th4PopIn 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
 }
 
 .th4-cloud {
@@ -995,6 +1302,7 @@ input:focus-visible {
   height: 28px;
   background: rgba(255, 255, 255, 0.92);
   border-radius: 999px;
+  animation: th4CloudFloat 14s ease-in-out infinite alternate;
 }
 
 .th4-cloud::before,
@@ -1005,18 +1313,12 @@ input:focus-visible {
   border-radius: 50%;
 }
 
-.th4-cloud::before {
-  width: 38px;
-  height: 38px;
-  top: -16px;
-  left: 14px;
-}
+.th4-cloud::before { width: 38px; height: 38px; top: -16px; left: 14px; }
+.th4-cloud::after { width: 28px; height: 28px; top: -10px; right: 12px; }
 
-.th4-cloud::after {
-  width: 28px;
-  height: 28px;
-  top: -10px;
-  right: 12px;
+.th4-flag-wave {
+  transform-origin: 110px 8px;
+  animation: th4FlagWave 1.8s ease-in-out infinite;
 }
 
 .th4-road-curb {
@@ -1041,38 +1343,38 @@ input:focus-visible {
   position: absolute;
   right: 12px;
   bottom: 52px;
-  width: 170px;
+  width: 174px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .th4-walker {
   position: absolute;
   bottom: 24px;
-  width: 78px;
-  transition: left 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: 82px;
+  transition: left 680ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 4;
 }
 
-.th4-walker--bounce {
-  animation: th4Hop 420ms ease-in-out 2;
+.th4-walker svg {
+  animation: th4GentleBob 2.2s ease-in-out infinite;
 }
 
-@keyframes th4Hop {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
+.th4-walker--bounce {
+  animation: th4Hop 340ms ease-in-out 2;
 }
 
 .th4-obstacle-slot {
   position: absolute;
   bottom: 26px;
   width: 96px;
-  transition: opacity 400ms ease, transform 400ms ease;
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 3;
 }
 
 .th4-obstacle-slot--cleared {
   opacity: 0;
-  transform: translateY(-28px) scale(0.7);
+  transform: translateY(-42px) rotate(18deg) scale(0.5);
   pointer-events: none;
 }
 
@@ -1098,13 +1400,13 @@ input:focus-visible {
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--th4-duration-fast), background var(--th4-duration-fast), transform var(--th4-duration-fast);
+  transition: border-color 160ms ease, background 160ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-choice-btn:hover:not(:disabled) {
   border-color: var(--th4-primary-900);
   background: var(--th4-surface-brand-subtle);
-  transform: translateX(3px);
+  transform: translateX(5px);
 }
 
 .th4-choice-key {
@@ -1129,12 +1431,14 @@ input:focus-visible {
   border-color: var(--th4-green-700);
   background: var(--th4-surface-success);
   color: var(--th4-text-success);
+  animation: th4PopIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .th4-choice-btn--wrong {
   border-color: var(--th4-red-700);
   background: var(--th4-surface-error);
   color: var(--th4-text-error);
+  animation: th4Wiggle 380ms ease-in-out;
 }
 
 /* Stage 5: Certificate */
@@ -1147,6 +1451,14 @@ input:focus-visible {
   max-width: 780px;
   margin: var(--th4-space-5) auto;
   box-shadow: var(--th4-shadow-lg);
+  animation: th4PopIn 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.th4-trophy-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto var(--th4-space-2);
+  animation: th4GentleBob 2.8s ease-in-out infinite;
 }
 
 .th4-cert__student {
@@ -1164,43 +1476,135 @@ input:focus-visible {
   margin: var(--th4-space-5) 0;
 }
 
+/* Meadow Hill Footer Decoration */
+.th4-meadow-decor {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto -6px;
+  line-height: 0;
+  pointer-events: none;
+  text-align: center;
+}
+
+.th4-meadow-decor img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  object-position: top center;
+}
+
 .th4-footer {
+  position: relative;
+  z-index: 2;
   text-align: center;
   padding: var(--th4-space-6) var(--th4-layout-gutter);
   color: var(--th4-text-secondary);
   font-size: 0.88rem;
-  border-top: 1px solid var(--th4-border-subtle);
-  background: var(--th4-surface-card);
+  border-top: 2px solid #86EFAC;
+  background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%);
 }
 
 /* Utility */
-.th4-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--th4-space-4);
+.th4-stack { display: flex; flex-direction: column; gap: var(--th4-space-4); }
+.th4-row { display: flex; align-items: center; gap: var(--th4-space-3); flex-wrap: wrap; }
+.th4-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* ==================== KEYFRAMES ==================== */
+@keyframes th4StageIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.th4-row {
-  display: flex;
-  align-items: center;
-  gap: var(--th4-space-3);
-  flex-wrap: wrap;
+@keyframes th4PopIn {
+  0% { opacity: 0.4; transform: scale(0.92); }
+  65% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
-.th4-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+@keyframes th4Wiggle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-1deg); }
+  45% { transform: translateX(7px) rotate(1deg); }
+  70% { transform: translateX(-4px); }
+}
+
+@keyframes th4GentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes th4KidsBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.015); }
+}
+
+@keyframes th4FloatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes th4CheerJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-18px) scale(1.1) rotate(-6deg); }
+  70% { transform: translateY(-6px) rotate(6deg); }
+}
+
+@keyframes th4SpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes th4DriftRight {
+  0% { transform: translateX(-18px); }
+  50% { transform: translateX(36px); }
+  100% { transform: translateX(-18px); }
+}
+
+@keyframes th4CloudFloat {
+  from { transform: translateX(0); }
+  to { transform: translateX(26px); }
+}
+
+@keyframes th4Twinkle {
+  0%, 100% { transform: scale(0.9) rotate(-8deg); opacity: 0.65; }
+  50% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+}
+
+@keyframes th4Sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+@keyframes th4FlagWave {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.86) skewY(-5deg); }
+}
+
+@keyframes th4Hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+
+@keyframes th4SparkFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.25); }
+}
+
+@keyframes th4FloatUp {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  20% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+}
+
+@keyframes th4ConfettiFall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { opacity: 0.2; transform: translate3d(var(--sway, 40px), 105vh, 0) rotate(680deg); }
 }
 
 /* Reduced Motion (WCAG 2.2) */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -1217,6 +1621,14 @@ html[data-reduced-motion="true"] *::after {
 }
 
 /* Responsive */
+@media (max-width: 1020px) {
+  .th4-doodle--sparkle-l,
+  .th4-doodle--sparkle-r,
+  .th4-doodle--plane {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .th4-hero {
     grid-template-columns: 1fr;
@@ -1226,23 +1638,30 @@ html[data-reduced-motion="true"] *::after {
     grid-template-columns: 1fr;
   }
   .th4-road-scene {
-    height: 220px;
+    height: 230px;
   }
   .th4-school-goal {
-    width: 120px;
+    width: 128px;
+  }
+  .th4-mascot-widget {
+    right: 10px;
+    bottom: 10px;
+  }
+  .th4-mascot-btn {
+    width: 62px;
+    height: 66px;
+  }
+  .th4-mascot-bubble {
+    max-width: 175px;
+    font-size: 0.8rem;
   }
 }
 
 @media (max-width: 560px) {
-  .th4-avatar-grid {
-    grid-template-columns: 1fr;
-  }
-  .th4-sort-actions {
-    grid-template-columns: 1fr;
-  }
-  .th4-typing-stats {
-    grid-template-columns: 1fr;
-  }
+  .th4-avatar-grid { grid-template-columns: 1fr; }
+  .th4-sort-actions { grid-template-columns: 1fr; }
+  .th4-typing-stats { grid-template-columns: 1fr; }
+  .th4-mascot-bubble { display: none; }
 }
 
 /* Print Certificate Only */
@@ -1250,15 +1669,13 @@ html[data-reduced-motion="true"] *::after {
   .th4-topbar,
   .th4-teacher-bar,
   .th4-no-print,
-  .th4-footer {
+  .th4-footer,
+  .th4-sky-doodles,
+  .th4-mascot-widget,
+  .th4-meadow-decor,
+  .th4-fx-layer {
     display: none !important;
   }
-  body {
-    background: #FFFFFF !important;
-  }
-  .th4-cert {
-    box-shadow: none;
-    margin: 0 auto;
-    page-break-inside: avoid;
-  }
+  body { background: #FFFFFF !important; }
+  .th4-cert { box-shadow: none; margin: 0 auto; page-break-inside: avoid; }
 }

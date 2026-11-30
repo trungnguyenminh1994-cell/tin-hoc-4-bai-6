@@ -72,6 +72,88 @@
     }
   };
 
+  /* Friendly companion mascot: Robot Bíp-Bíp with 3 moods (happy, cheer, encourage) */
+  function mascotSvg(mood) {
+    const eyes = mood === 'cheer'
+      ? `<path d="M28 42 L33 37 L38 42" stroke="#FDE047" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+         <path d="M50 42 L55 37 L60 42" stroke="#FDE047" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`
+      : mood === 'encourage'
+      ? `<circle cx="33" cy="41" r="4" fill="#38BDF8"/><circle cx="55" cy="41" r="4" fill="#38BDF8"/>
+         <circle cx="34.5" cy="39.5" r="1.4" fill="#FFFFFF"/><circle cx="56.5" cy="39.5" r="1.4" fill="#FFFFFF"/>`
+      : `<circle cx="33" cy="41" r="4.2" fill="#38BDF8"/><circle cx="55" cy="41" r="4.2" fill="#38BDF8"/>
+         <circle cx="34.5" cy="39.5" r="1.5" fill="#FFFFFF"/><circle cx="56.5" cy="39.5" r="1.5" fill="#FFFFFF"/>`;
+
+    const mouth = mood === 'cheer'
+      ? `<path d="M36 50 Q44 59 52 50 Z" fill="#FDE047"/>`
+      : mood === 'encourage'
+      ? `<path d="M38 52 Q44 55 50 52" stroke="#93C5FD" stroke-width="3" stroke-linecap="round"/>`
+      : `<path d="M36 50 Q44 57 52 50" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>`;
+
+    return `<svg viewBox="0 0 88 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <line x1="44" y1="8" x2="44" y2="20" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="44" cy="8" r="6" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+      <rect x="8" y="34" width="10" height="20" rx="5" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="70" y="34" width="10" height="20" rx="5" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="16" y="20" width="56" height="46" rx="18" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="22" y="28" width="44" height="31" rx="12" fill="#0F172A"/>
+      ${eyes}
+      ${mouth}
+      <circle cx="27" cy="49" r="3" fill="#FB7185" opacity="0.65"/>
+      <circle cx="61" cy="49" r="3" fill="#FB7185" opacity="0.65"/>
+      <rect x="26" y="68" width="36" height="18" rx="9" fill="#60A5FA" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="44" cy="77" r="4.5" fill="#FDE047"/>
+    </svg>`;
+  }
+
+  /* Playful illustrated icon for each of the 5 Adventure Stations */
+  function stationIconSvg(id) {
+    const map = {
+      1: `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#DBEAFE"/><rect x="11" y="16" width="34" height="24" rx="6" fill="#2563EB"/><path d="M11 24 H45" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="21" cy="32" r="4" fill="#4ADE80"/><circle cx="35" cy="32" r="4" fill="#FACC15"/><path d="M21 16 V13 C21 10 35 10 35 13 V16" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/></svg>`,
+      2: `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#FEF3C7"/><rect x="8" y="17" width="40" height="24" rx="7" fill="#F59E0B" stroke="#B45309" stroke-width="2"/><rect x="13" y="22" width="6" height="5" rx="1.5" fill="#FFFFFF"/><rect x="21" y="22" width="6" height="5" rx="1.5" fill="#FFFFFF"/><rect x="29" y="22" width="6" height="5" rx="1.5" fill="#FFFFFF"/><rect x="37" y="22" width="6" height="5" rx="1.5" fill="#FFFFFF"/><rect x="17" y="31" width="22" height="5" rx="2" fill="#FFFFFF"/></svg>`,
+      3: `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#DCFCE7"/><path d="M28 10 L44 16 V28 C44 37 37 44 28 47 C19 44 12 37 12 28 V16 L28 10 Z" fill="#16A34A" stroke="#14532D" stroke-width="2"/><path d="M21 28 L26 33 L36 22" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      4: `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#E0F2FE"/><rect x="12" y="24" width="32" height="20" rx="4" fill="#FDE047" stroke="#B45309" stroke-width="2"/><polygon points="28,11 46,24 10,24" fill="#EF4444" stroke="#991B1B" stroke-width="2"/><rect x="23" y="32" width="10" height="12" rx="2" fill="#78350F"/><circle cx="28" cy="20" r="3" fill="#FFFFFF"/></svg>`,
+      5: `<svg viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#FCE7F3"/><path d="M18 14 H38 V26 C38 32 33 36 28 36 C23 36 18 32 18 26 V14 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/><path d="M18 18 H12 C12 24 15 27 18 27 M38 18 H44 C44 24 41 27 38 27" stroke="#B45309" stroke-width="2.5" stroke-linecap="round"/><rect x="25" y="36" width="6" height="6" fill="#B45309"/><rect x="19" y="42" width="18" height="4" rx="2" fill="#D97706"/></svg>`
+    };
+    return map[id] || map[1];
+  }
+
+  function sunSvg() {
+    return `<svg viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g class="th4-sun-rays" stroke="#F59E0B" stroke-width="4" stroke-linecap="round">
+        <line x1="42" y1="4" x2="42" y2="14"/><line x1="42" y1="70" x2="42" y2="80"/>
+        <line x1="4" y1="42" x2="14" y2="42"/><line x1="70" y1="42" x2="80" y2="42"/>
+        <line x1="15" y1="15" x2="22" y2="22"/><line x1="62" y1="62" x2="69" y2="69"/>
+        <line x1="69" y1="15" x2="62" y2="22"/><line x1="22" y1="62" x2="15" y2="69"/>
+      </g>
+      <circle cx="42" cy="42" r="22" fill="#FDE047" stroke="#F59E0B" stroke-width="3"/>
+      <circle cx="35" cy="39" r="2.6" fill="#78350F"/><circle cx="49" cy="39" r="2.6" fill="#78350F"/>
+      <circle cx="31" cy="45" r="3" fill="#FB923C" opacity="0.5"/><circle cx="53" cy="45" r="3" fill="#FB923C" opacity="0.5"/>
+      <path d="M36 47 Q42 53 48 47" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function treeSvg() {
+    return `<svg viewBox="0 0 60 88" fill="none" aria-hidden="true">
+      <rect x="25" y="56" width="10" height="28" rx="4" fill="#92400E"/>
+      <circle cx="30" cy="42" r="22" fill="#22C55E" stroke="#15803D" stroke-width="2.5"/>
+      <circle cx="20" cy="32" r="14" fill="#4ADE80"/>
+      <circle cx="38" cy="28" r="12" fill="#16A34A"/>
+      <circle cx="24" cy="44" r="3" fill="#FDE047"/>
+      <circle cx="38" cy="46" r="3" fill="#FB7185"/>
+    </svg>`;
+  }
+
+  function trophySvg() {
+    return `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <circle cx="48" cy="48" r="44" fill="#FEF3C7" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 5"/>
+      <path d="M30 22 H66 V44 C66 55 58 63 48 63 C38 63 30 55 30 44 V22 Z" fill="#FACC15" stroke="#B45309" stroke-width="3"/>
+      <path d="M30 29 H20 C20 40 24 46 30 46 M66 29 H76 C76 40 72 46 66 46" stroke="#B45309" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="43" y="63" width="10" height="11" fill="#B45309"/>
+      <rect x="32" y="73" width="32" height="8" rx="4" fill="#D97706"/>
+      <path d="M48 31 L50.8 36.8 L57 37.6 L52.5 42 L53.6 48.2 L48 45.2 L42.4 48.2 L43.5 42 L39 37.6 L45.2 36.8 Z" fill="#FFFFFF"/>
+    </svg>`;
+  }
+
   function appIcon(kind) {
     const map = {
       numbers: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0EA5E9"/><text x="32" y="29" text-anchor="middle" font-size="18" font-weight="800" fill="#FFFFFF" font-family="sans-serif">1 2 3</text><circle cx="24" cy="45" r="8" fill="#F9A8D4"/><circle cx="41" cy="45" r="8" fill="#334155"/><circle cx="22" cy="44" r="1.5" fill="#1E293B"/><circle cx="26" cy="44" r="1.5" fill="#1E293B"/><circle cx="39" cy="44" r="1.5" fill="#FFFFFF"/></svg>`,
@@ -134,7 +216,7 @@
       <rect x="74" y="34" width="72" height="106" rx="6" fill="#FDE047" stroke="#B45309" stroke-width="3"/>
       <polygon points="66,38 110,8 154,38" fill="#DC2626" stroke="#991B1B" stroke-width="3"/>
       <line x1="110" y1="2" x2="110" y2="14" stroke="#78350F" stroke-width="3"/>
-      <polygon points="110,2 132,7 110,13" fill="#EF4444"/>
+      <polygon class="th4-flag-wave" points="110,2 134,7 110,13" fill="#EF4444"/>
       <circle cx="110" cy="54" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
       <path d="M110 47 V54 H116" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
       <rect x="82" y="72" width="56" height="18" rx="4" fill="#2563EB"/>
@@ -157,6 +239,11 @@
 
   global.TH4Art = {
     AVATARS,
+    mascotSvg,
+    stationIconSvg,
+    sunSvg,
+    treeSvg,
+    trophySvg,
     appIcon,
     obstacleSvg,
     schoolBuildingSvg,

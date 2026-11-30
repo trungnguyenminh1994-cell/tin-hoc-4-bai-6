@@ -1,4 +1,6 @@
-/* Main Game Controller for Phiêu Lưu Tin Học 4: Cùng Bạn Đến Trường */
+/* Main Game Controller for Phiêu Lưu Tin Học 4: Cùng Bạn Đến Trường
+ * Includes interactive Robot Bíp-Bíp companion, PowerPoint kid artwork & TH4FX celebration animations.
+ */
 (function () {
   'use strict';
 
@@ -6,6 +8,29 @@
   const Data = window.TH4Data;
   const Art = window.TH4Art;
   const Audio = window.TH4Audio;
+  const FX = window.TH4FX;
+
+  const CHEER_LINES = [
+    'Tuyệt vời ông mặt trời! 🌟',
+    'Chuẩn không cần chỉnh luôn! 🎉',
+    'Bạn nhỏ thông minh quá đi! 🚀',
+    'Xuất sắc! Ghi điểm cực đỉnh! ⭐',
+    'Hoan hô! Công dân số nhí siêu ngầu! 🏆'
+  ];
+
+  const ENCOURAGE_LINES = [
+    'Không sao đâu, thử lại một chút nhé! 💪',
+    'Nhìn kỹ gợi ý là ra ngay ấy mà! 🔍',
+    'Cố lên bạn ơi, sắp đúng rồi! 🌈'
+  ];
+
+  const IDLE_QUOTES = [
+    'Bíp-bíp! Hôm nay cùng chinh phục 13 ngôi sao nhé! ⭐',
+    'Mẹo nhỏ: Nhìn dòng giá trên thẻ để biết Miễn phí hay Trả phí!',
+    'Chỉ sử dụng phần mềm có bản quyền để bảo vệ máy tính nha! 🛡️',
+    'Chạm vào mình bất cứ lúc nào để nạp năng lượng vui vẻ! 🤖',
+    'Thử chơi Luyện gõ phím ở Trạm 2 để nhận thêm sao thưởng nhé! ⌨️'
+  ];
 
   function loadState() {
     const defaults = {
@@ -35,10 +60,11 @@
   }
 
   let state = loadState();
+  let mascotQuoteIdx = 0;
 
   /* Ephemeral per-stage runtime state */
   const runtime = {
-    s1: { index: 0, freeList: [], paidList: [], mistakes: 0, feedback: null, awaitingNext: false },
+    s1: { index: 0, freeList: [], paidList: [], mistakes: 0, feedback: null, awaitingNext: false, wrongPulse: false },
     s2: { tab: 'quiz', selected: {}, quizPassed: false, quizFeedback: null, typingMode: 'vi', typed: '', startTime: null, done: false, wpm: 0, acc: 100, elapsed: 0, timerId: null },
     s3: { comicCount: 1, lanAdviceSolved: false, lanAdviceFeedback: null, lanRisksSelected: {}, lanRisksSolved: false, lanRisksFeedback: null, revealedReasons: {} },
     s4: { step: 0, cleared: [false, false, false, false], answeredCorrect: false, wrongChoice: null, feedback: null, mistakes: 0, hopping: false }
@@ -67,9 +93,34 @@
       .replace(/"/g, '&quot;');
   }
 
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
   function announce(msg) {
     const region = document.getElementById('th4-live-region');
     if (region) region.textContent = msg;
+  }
+
+  function setMascot(mood, message) {
+    const btn = document.getElementById('th4-mascot-btn');
+    const bubble = document.getElementById('th4-mascot-bubble');
+    if (btn) {
+      btn.innerHTML = Art.mascotSvg(mood || 'happy');
+      btn.classList.remove('th4-mascot-btn--cheer', 'th4-mascot-btn--wiggle');
+      void btn.offsetWidth;
+      if (mood === 'cheer') btn.classList.add('th4-mascot-btn--cheer');
+      if (mood === 'encourage') btn.classList.add('th4-mascot-btn--wiggle');
+    }
+    if (bubble && message) {
+      bubble.textContent = message;
+    }
+  }
+
+  function initAmbientDecor() {
+    const skySun = document.getElementById('th4-sky-sun');
+    if (skySun) skySun.innerHTML = Art.sunSvg();
+    setMascot('happy', IDLE_QUOTES[0]);
   }
 
   function stopTypingTimer() {
@@ -89,10 +140,23 @@
     stopTypingTimer();
     state.view = view;
     saveState();
-    render();
+    render(true);
     window.scrollTo({ top: 0, behavior: state.reducedMotion ? 'auto' : 'smooth' });
     const main = document.getElementById('th4-main');
     if (main) main.focus();
+
+    const viewTips = {
+      'home': 'Chọn bạn đồng hành và bắt đầu phiêu lưu nào! 🗺️',
+      'stage-1': 'Trạm 1: Nhìn dòng giá trên mỗi thẻ phần mềm nhé! 🛒',
+      'stage-2': 'Trạm 2: Tìm 2 phần mềm miễn phí rồi thi gõ phím nào! ⌨️',
+      'stage-3': 'Trạm 3: Đọc chuyện Khoa, An, Minh và tư vấn cho bạn Lan nhé! 🛡️',
+      'stage-4': 'Trạm 4: Dọn sạch 4 chướng ngại vật để tới cổng trường nào! 🏫',
+      'stage-5': 'Chúc mừng Công dân số nhí! Nhập tên để nhận chứng nhận nhé! 🏆'
+    };
+    setMascot(view === 'stage-5' ? 'cheer' : 'happy', viewTips[view] || IDLE_QUOTES[0]);
+    if (view === 'stage-5' && state.completed[4]) {
+      FX.confetti(40);
+    }
   }
 
   function renderTopbar() {
@@ -173,7 +237,10 @@
         <article class="th4-station-card ${cls}">
           <div>
             <div class="th4-station-card__top">
-              <span class="th4-station-num" aria-hidden="true">${st.id}</span>
+              <div class="th4-station-icon-wrap">
+                <div class="th4-station-icon">${Art.stationIconSvg(st.id)}</div>
+                <span class="th4-station-num" aria-hidden="true">${st.id}</span>
+              </div>
               <div class="th4-station-stars" aria-label="${st.maxStars > 0 ? `Đạt ${earned} trên ${st.maxStars} sao` : 'Phần thưởng tổng kết'}">${starsHtml}</div>
             </div>
             <h3 class="th4-station-card__title">${st.title}</h3>
@@ -203,17 +270,24 @@
             <button type="button" class="th4-btn th4-btn--primary" data-nav="${nextStage}">▶ ${nextLabel}</button>
             <button type="button" class="th4-btn th4-btn--secondary" data-nav="stage-4" ${isUnlocked(4) ? '' : 'disabled'}>🏫 Vào thẳng Cùng Bạn Đến Trường</button>
           </div>
+          <div class="th4-kids-banner">
+            <img src="assets/img/kids-jump.png" alt="Các bạn nhỏ vui vẻ nắm tay nhau đến trường" width="560" height="278">
+          </div>
         </div>
         <div class="th4-avatar-box">
           <h2 class="th4-avatar-box__title">Chọn bạn đồng hành của em</h2>
           <div class="th4-avatar-grid">${avatarsHtml}</div>
+          <div class="th4-picture-card" style="margin-top:var(--th4-space-4);margin-bottom:0">
+            <img src="assets/img/classroom-intro.jpg" alt="Lớp học Tin học với cô giáo và các bạn nhỏ" width="600" height="400" loading="lazy">
+            <div class="th4-picture-card__cap">🎒 Khởi động cùng lớp học Tin học 4</div>
+          </div>
         </div>
       </section>
 
       <section aria-labelledby="map-heading">
         <div class="th4-section-head">
           <div>
-            <h2 id="map-heading">Bản đồ Phiêu lưu 5 Trạm</h2>
+            <h2 id="map-heading">🗺️ Bản đồ Phiêu lưu 5 Trạm</h2>
             <p style="color:var(--th4-text-secondary)">Hoàn thành từng trạm để thu thập đủ 13 ngôi sao và mở khóa Giấy chứng nhận Công dân số nhí.</p>
           </div>
           <span class="th4-badge th4-badge--success">Tiến độ: ${Object.values(state.completed).filter(Boolean).length} / 4 trạm chính</span>
@@ -238,7 +312,7 @@
     if (!done) {
       arenaHtml = `
         <div class="th4-sort-arena">
-          <div class="th4-store-card">
+          <div class="th4-store-card ${s1.wrongPulse ? 'th4-store-card--wiggle' : ''}">
             <div class="th4-row" style="justify-content:space-between;margin-bottom:var(--th4-space-3)">
               <span class="th4-badge th4-badge--brand">Thẻ phần mềm ${s1.index + 1} / ${total}</span>
               <span style="font-weight:800;color:var(--th4-text-secondary)">${escapeHtml(current.category)}</span>
@@ -273,10 +347,9 @@
               <h3 class="th4-basket__title">🟠 Giỏ 2: Phần mềm không miễn phí (${s1.paidList.length}/4)</h3>
               <div class="th4-basket__chips">${paidChips}</div>
             </div>
-            <div class="th4-panel" style="padding:var(--th4-space-4)">
-              <p style="font-size:0.92rem;color:var(--th4-text-secondary)">
-                <strong>Mẹo quan sát (Slide 2 & 4):</strong> Nhìn vào dòng giá ở cuối mỗi thẻ ứng dụng trên Cửa hàng để biết phần mềm nào được dùng miễn phí, phần mềm nào cần trả phí mua nhé!
-              </p>
+            <div class="th4-picture-card" style="margin-bottom:0">
+              <img src="assets/img/classroom-intro.jpg" alt="Các phần mềm quen thuộc đã học ở lớp 3" width="600" height="400" loading="lazy">
+              <div class="th4-picture-card__cap">💡 Mẹo: Quan sát dòng giá trên thẻ Cửa hàng để phân loại thật nhanh!</div>
             </div>
           </div>
         </div>
@@ -420,6 +493,10 @@
         </section>
       ` : `
         <section class="th4-panel" aria-labelledby="s2-type-h">
+          <div class="th4-picture-card" style="max-width:680px;margin:0 auto var(--th4-space-4)">
+            <img src="assets/img/typing-hero.jpg" alt="Minh họa bạn nhỏ đang luyện gõ phím cùng chú Robot" width="680" height="340" loading="lazy">
+          </div>
+
           <div class="th4-row" style="justify-content:space-between;margin-bottom:var(--th4-space-4)">
             <div>
               <h2 id="s2-type-h">Mini-game Luyện gõ phím</h2>
@@ -519,8 +596,8 @@
       const open = Boolean(s3.revealedReasons[r.num]);
       return `
         <button type="button" class="th4-reason-card ${open ? 'th4-reason-card--revealed' : ''}" data-s3-reason="${r.num}" aria-expanded="${open ? 'true' : 'false'}">
-          <span class="th4-reason-num">${r.num}</span>
-          <h3 style="font-size:1.1rem;margin-bottom:6px">${open ? escapeHtml(r.title) : 'Bấm để mở khóa lí do ' + r.num}</h3>
+          <span class="th4-reason-num">${open ? '🛡️' : r.num}</span>
+          <h3 style="font-size:1.1rem;margin-bottom:6px">${open ? escapeHtml(r.num + '. ' + r.title) : 'Bấm để mở khóa lí do ' + r.num}</h3>
           <p style="font-size:0.94rem;color:var(--th4-text-secondary)">
             ${open ? escapeHtml(r.text) : 'Chiếc khiên bảo vệ bản quyền đang ẩn giấu một lí do quan trọng...'}
           </p>
@@ -545,6 +622,9 @@
           <div class="th4-row" style="justify-content:space-between;margin-bottom:var(--th4-space-4)">
             <h2 id="s3-comic-h">Phần A: Câu chuyện của Khoa, An và Minh (Slide 9)</h2>
             <span class="th4-badge ${comicDone ? 'th4-badge--success' : 'th4-badge--brand'}">${s3.comicCount} / ${Data.STAGE3_COMIC.length} lời thoại</span>
+          </div>
+          <div class="th4-picture-card" style="max-width:740px;margin:0 auto var(--th4-space-5)">
+            <img src="assets/img/comic-khoa-an-minh.jpg" alt="Truyện tranh Khoa, An và Minh thảo luận về phần mềm bản quyền" width="740" height="416" loading="lazy">
           </div>
           <div class="th4-comic-feed">${comicTurns}</div>
           ${!comicDone ? `
@@ -608,7 +688,7 @@
     const s4 = runtime.s4;
     const total = Data.STAGE4_OBSTACLES.length;
     const finished = s4.step >= total;
-    const walkerPositions = [6, 25, 44, 62, 77];
+    const walkerPositions = [6, 25, 44, 62, 76];
     const obstaclePositions = [20, 39, 58, 74];
     const walkerLeft = walkerPositions[Math.min(s4.step, 4)];
     const avatarSvg = Art.AVATARS[state.avatar].svg;
@@ -656,6 +736,7 @@
       const earned = state.stars[4] || 4;
       cardHtml = `
         <section class="th4-panel" style="text-align:center">
+          <div class="th4-trophy-wrap">${Art.trophySvg()}</div>
           <span class="th4-badge th4-badge--success">🎉 VỀ ĐÍCH AN TOÀN!</span>
           <h2 style="font-size:2rem;margin:var(--th4-space-3) 0">Chúc mừng ${escapeHtml(Art.AVATARS[state.avatar].name)} đã đến Trường Tiểu học!</h2>
           <div class="th4-station-stars" style="justify-content:center;margin-bottom:var(--th4-space-3)">
@@ -682,9 +763,14 @@
       </div>
 
       <div class="th4-road-scene" aria-label="Sân chơi Cùng Bạn Đến Trường: nhân vật đang ở chặng ${Math.min(s4.step + 1, 4)} trên 4">
-        <div class="th4-cloud" style="left:8%"></div>
-        <div class="th4-cloud" style="left:42%;top:28px;transform:scale(0.85)"></div>
-        <div class="th4-cloud" style="left:72%;top:14px;transform:scale(0.75)"></div>
+        <div class="th4-scene-sun">${Art.sunSvg()}</div>
+        ${finished ? '<div class="th4-scene-rainbow" aria-hidden="true"></div>' : ''}
+        <div class="th4-cloud" style="left:16%"></div>
+        <div class="th4-cloud" style="left:45%;top:28px;transform:scale(0.85)"></div>
+        <div class="th4-cloud" style="left:70%;top:14px;transform:scale(0.75)"></div>
+        <div class="th4-scene-tree" style="left:3%">${Art.treeSvg()}</div>
+        <div class="th4-scene-tree" style="left:32%;animation-delay:0.8s">${Art.treeSvg()}</div>
+        <div class="th4-scene-tree" style="left:65%;animation-delay:1.5s">${Art.treeSvg()}</div>
         <div class="th4-road-curb"></div>
         <div class="th4-road-dashes"></div>
         <div class="th4-school-goal">${Art.schoolBuildingSvg()}</div>
@@ -726,7 +812,7 @@
       </div>
 
       <article class="th4-cert" aria-labelledby="cert-title">
-        <div style="width:92px;margin:0 auto var(--th4-space-2)">${Art.AVATARS[state.avatar].svg}</div>
+        <div class="th4-trophy-wrap">${Art.trophySvg()}</div>
         <span class="th4-badge th4-badge--brand">Tin học 4 · Bài 6: Sử dụng phần mềm khi được phép</span>
         <h2 id="cert-title" style="font-size:clamp(1.6rem,3vw,2.2rem);margin-top:var(--th4-space-3)">GIẤY CHỨNG NHẬN CÔNG DÂN SỐ NHÍ</h2>
         <p style="color:var(--th4-text-secondary);margin-top:var(--th4-space-2)">Chứng nhận em</p>
@@ -741,6 +827,10 @@
 
         <div class="th4-badges-row">${earnedBadges}</div>
 
+        <div class="th4-kids-banner" style="margin-top:var(--th4-space-4)">
+          <img src="assets/img/kids-jump.png" alt="Các bạn nhỏ nhảy mừng chiến thắng" width="440" height="218">
+        </div>
+
         <p style="font-size:0.9rem;color:var(--th4-text-secondary);margin-top:var(--th4-space-4)">
           Ngày cấp: ${today} · Tạm biệt và hẹn gặp lại ở bài học Tin học tiếp theo!
         </p>
@@ -754,22 +844,29 @@
   }
 
   /* ==================== STAGE INTERACTION LOGIC ==================== */
-  function handleStage1Pick(pick) {
+  function handleStage1Pick(pick, triggerEl) {
     const s1 = runtime.s1;
     const app = Data.STAGE1_APPS[s1.index];
     if (!app || s1.awaitingNext) return;
     const correct = (pick === 'free' && app.isFree) || (pick === 'paid' && !app.isFree);
     if (correct) {
       Audio.correct();
+      FX.burstFromElement(triggerEl, 18);
+      const r = triggerEl && triggerEl.getBoundingClientRect ? triggerEl.getBoundingClientRect() : null;
+      FX.floatText(r ? r.left + r.width / 2 : null, r ? r.top : null, 'Chính xác! ✨');
       if (app.isFree) s1.freeList.push(app);
       else s1.paidList.push(app);
       s1.feedback = { type: 'success', text: `Chính xác! ${app.explain}` };
       s1.awaitingNext = true;
+      s1.wrongPulse = false;
+      setMascot('cheer', pickRandom(CHEER_LINES));
       announce(`Đúng rồi! ${app.name}`);
     } else {
       Audio.wrong();
       s1.mistakes += 1;
+      s1.wrongPulse = true;
       s1.feedback = { type: 'error', text: `Chưa đúng rồi! Hãy nhìn kỹ dòng giá "${app.priceLabel}" ở trên thẻ nhé.` };
+      setMascot('encourage', pickRandom(ENCOURAGE_LINES));
       announce('Chưa chính xác, thử lại nhé.');
     }
     render();
@@ -780,6 +877,7 @@
     Audio.click();
     s1.index += 1;
     s1.awaitingNext = false;
+    s1.wrongPulse = false;
     s1.feedback = null;
     if (s1.index >= Data.STAGE1_APPS.length) {
       const earned = s1.mistakes === 0 ? 3 : s1.mistakes <= 2 ? 2 : 1;
@@ -787,16 +885,22 @@
       state.completed[1] = true;
       saveState();
       Audio.unlock();
+      FX.confetti(40);
+      FX.pulseStars();
+      setMascot('cheer', `Quá siêu! Em mở khóa Ghi nhớ 1 và nhận ${earned} sao! 🌟`);
       announce('Hoàn thành Trạm 1!');
     }
     render();
   }
 
-  function checkStage2Quiz() {
+  function checkStage2Quiz(triggerEl) {
     const s2 = runtime.s2;
     const pickedIds = Object.keys(s2.selected).filter(k => s2.selected[k]).sort().join(',');
     if (pickedIds === 'A,D') {
       Audio.unlock();
+      FX.burstFromElement(triggerEl, 20);
+      FX.confetti(34);
+      FX.pulseStars();
       s2.quizPassed = true;
       s2.quizFeedback = {
         type: 'success',
@@ -806,12 +910,14 @@
       state.stars[2] = Math.max(state.stars[2] || 0, earned);
       state.completed[2] = true;
       saveState();
+      setMascot('cheer', 'Mắt tinh tuyệt vời! Thử thêm mini-game Luyện gõ phím nha! ⌨️');
     } else {
       Audio.wrong();
       s2.quizFeedback = {
         type: 'error',
         text: 'Chưa chính xác! Hãy quan sát thật kỹ chữ "Miễn phí" ở từng thẻ (gợi ý: có đúng 2 phần mềm miễn phí nhé!).'
       };
+      setMascot('encourage', 'Gợi ý từ Bíp-Bíp: Có đúng 2 ứng dụng ghi chữ Miễn phí nhé!');
     }
     render();
   }
@@ -837,6 +943,9 @@
     if (s3.comicCount >= Data.STAGE3_COMIC.length && s3.lanAdviceSolved && s3.lanRisksSolved && Object.keys(s3.revealedReasons).length === 4) {
       if (!state.completed[3]) {
         Audio.unlock();
+        FX.confetti(42);
+        FX.pulseStars();
+        setMascot('cheer', 'Hiệp sĩ Bản quyền! Em đã mở khóa Trạm 4: Cùng Bạn Đến Trường! 🏫');
       }
       state.completed[3] = true;
       state.stars[3] = Math.max(state.stars[3] || 0, 3);
@@ -844,7 +953,7 @@
     }
   }
 
-  function handleStage4Option(key) {
+  function handleStage4Option(key, triggerEl) {
     const s4 = runtime.s4;
     if (s4.answeredCorrect) return;
     const q = Data.STAGE4_OBSTACLES[s4.step];
@@ -853,16 +962,21 @@
 
     if (opt.correct) {
       Audio.correct();
+      FX.burstFromElement(triggerEl, 20);
+      const r = triggerEl && triggerEl.getBoundingClientRect ? triggerEl.getBoundingClientRect() : null;
+      FX.floatText(r ? r.left + r.width / 2 : null, r ? r.top : null, '+1 ★ Vượt chướng ngại vật!');
       s4.answeredCorrect = true;
       s4.wrongChoice = null;
       s4.cleared[s4.step] = true;
       s4.feedback = { type: 'success', text: q.correctFeedback };
+      setMascot('cheer', pickRandom(CHEER_LINES));
       announce('Chính xác! Chướng ngại vật đã được dọn sạch.');
     } else {
       Audio.wrong();
       s4.wrongChoice = key;
       s4.mistakes += 1;
       s4.feedback = { type: 'error', text: q.wrongFeedback };
+      setMascot('encourage', pickRandom(ENCOURAGE_LINES));
       announce('Chưa đúng, thử chọn lại nhé.');
     }
     render();
@@ -881,7 +995,12 @@
       state.stars[4] = Math.max(state.stars[4] || 0, earned);
       state.completed[4] = true;
       saveState();
-      setTimeout(() => Audio.victory(), 220);
+      setTimeout(() => {
+        Audio.victory();
+        FX.confetti(65);
+        FX.pulseStars();
+        setMascot('cheer', 'HOAN HÔ! Đã đến cổng Trường Tiểu học an toàn! 🏆🌈');
+      }, 220);
       announce('Chúc mừng! Em đã đến cổng trường an toàn!');
     }
     render();
@@ -891,20 +1010,22 @@
   }
 
   /* ==================== RENDER & EVENT DELEGATION ==================== */
-  function render() {
+  function render(withStageTransition) {
     applyGlobalFlags();
     renderTopbar();
     const main = document.getElementById('th4-main');
     if (!main) return;
 
-    if (state.view === 'home') main.innerHTML = renderHome();
-    else if (state.view === 'stage-1') main.innerHTML = renderStage1();
-    else if (state.view === 'stage-2') main.innerHTML = renderStage2();
-    else if (state.view === 'stage-3') main.innerHTML = renderStage3();
-    else if (state.view === 'stage-4') main.innerHTML = renderStage4();
-    else if (state.view === 'stage-5') main.innerHTML = renderStage5();
-    else main.innerHTML = renderHome();
+    let html = '';
+    if (state.view === 'home') html = renderHome();
+    else if (state.view === 'stage-1') html = renderStage1();
+    else if (state.view === 'stage-2') html = renderStage2();
+    else if (state.view === 'stage-3') html = renderStage3();
+    else if (state.view === 'stage-4') html = renderStage4();
+    else if (state.view === 'stage-5') html = renderStage5();
+    else html = renderHome();
 
+    main.innerHTML = withStageTransition ? `<div class="th4-stage-enter">${html}</div>` : html;
     bindInputListeners();
   }
 
@@ -932,6 +1053,9 @@
           s2.done = true;
           stopTypingTimer();
           Audio.unlock();
+          FX.confetti(44);
+          FX.pulseStars();
+          setMascot('cheer', `Gõ phím đỉnh quá! Đạt ${s2.wpm} từ/phút luôn! ⌨️🔥`);
           if (s2.quizPassed) {
             state.stars[2] = 3;
             state.completed[2] = true;
@@ -940,7 +1064,6 @@
           render();
           return;
         }
-        /* Re-render prompt + keyboard smoothly without losing focus */
         const caret = typingInput.selectionStart;
         render();
         const nextInput = document.getElementById('th4-typing-input');
@@ -965,6 +1088,14 @@
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
+
+    if (btn.id === 'th4-mascot-btn') {
+      Audio.correct();
+      FX.burstFromElement(btn, 14);
+      mascotQuoteIdx = (mascotQuoteIdx + 1) % IDLE_QUOTES.length;
+      setMascot('cheer', IDLE_QUOTES[mascotQuoteIdx]);
+      return;
+    }
 
     if (btn.id === 'th4-brand-home') {
       Audio.click();
@@ -1011,16 +1142,18 @@
       return;
     }
     if (btn.dataset.avatar) {
-      Audio.click();
+      Audio.correct();
+      FX.burstFromElement(btn, 12);
       state.avatar = btn.dataset.avatar;
       saveState();
+      setMascot('cheer', `Chào ${Art.AVATARS[state.avatar].name}! Cùng lên đường thôi nào! 🎒`);
       render();
       return;
     }
 
     /* Stage 1 */
     if (btn.dataset.s1Pick) {
-      handleStage1Pick(btn.dataset.s1Pick);
+      handleStage1Pick(btn.dataset.s1Pick, btn);
       return;
     }
     if (btn.id === 's1-next-btn') {
@@ -1029,7 +1162,7 @@
     }
     if (btn.id === 's1-replay-btn') {
       Audio.click();
-      runtime.s1 = { index: 0, freeList: [], paidList: [], mistakes: 0, feedback: null, awaitingNext: false };
+      runtime.s1 = { index: 0, freeList: [], paidList: [], mistakes: 0, feedback: null, awaitingNext: false, wrongPulse: false };
       render();
       return;
     }
@@ -1051,7 +1184,7 @@
       return;
     }
     if (btn.id === 's2-check-btn') {
-      checkStage2Quiz();
+      checkStage2Quiz(btn);
       return;
     }
     if (btn.dataset.typingMode) {
@@ -1102,12 +1235,15 @@
       if (opt) {
         if (opt.correct) {
           Audio.correct();
+          FX.burstFromElement(btn, 18);
           runtime.s3.lanAdviceSolved = true;
           runtime.s3.lanAdviceFeedback = { type: 'success', text: opt.feedback };
+          setMascot('cheer', 'Lời khuyên cực kỳ văn minh và thông minh! 🌟');
           completeStage3IfReady();
         } else {
           Audio.wrong();
           runtime.s3.lanAdviceFeedback = { type: 'error', text: opt.feedback };
+          setMascot('encourage', pickRandom(ENCOURAGE_LINES));
         }
         render();
       }
@@ -1125,18 +1261,22 @@
       const picked = Object.keys(runtime.s3.lanRisksSelected).filter(k => runtime.s3.lanRisksSelected[k]).sort().join(',');
       if (picked === 'r1,r2,r3') {
         Audio.correct();
+        FX.burstFromElement(btn, 20);
         runtime.s3.lanRisksSolved = true;
         runtime.s3.lanRisksFeedback = { type: 'success', text: 'Chuẩn không cần chỉnh! Phần mềm bẻ khóa gây nhiễm virus, vi phạm pháp luật và không được nhà sản xuất hỗ trợ.' };
+        setMascot('cheer', 'Nhận diện tác hại siêu chuẩn luôn! 🛡️');
         completeStage3IfReady();
       } else {
         Audio.wrong();
         runtime.s3.lanRisksFeedback = { type: 'error', text: 'Hãy kiểm tra lại nhé! Có đúng 3 tác hại thật và 1 câu bẫy không đúng sự thật.' };
+        setMascot('encourage', 'Gợi ý: Chọn 3 tác hại xấu, bỏ qua câu nói sai sự thật nhé!');
       }
       render();
       return;
     }
     if (btn.dataset.s3Reason) {
       Audio.correct();
+      FX.burstFromElement(btn, 14);
       runtime.s3.revealedReasons[btn.dataset.s3Reason] = true;
       completeStage3IfReady();
       render();
@@ -1145,7 +1285,7 @@
 
     /* Stage 4 */
     if (btn.dataset.s4Opt) {
-      handleStage4Option(btn.dataset.s4Opt);
+      handleStage4Option(btn.dataset.s4Opt, btn);
       return;
     }
     if (btn.id === 's4-advance-btn') {
@@ -1169,11 +1309,12 @@
       Audio.click();
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
-      runtime.s1 = { index: 0, freeList: [], paidList: [], mistakes: 0, feedback: null, awaitingNext: false };
+      runtime.s1 = { index: 0, freeList: [], paidList: [], mistakes: 0, feedback: null, awaitingNext: false, wrongPulse: false };
       runtime.s2 = { tab: 'quiz', selected: {}, quizPassed: false, quizFeedback: null, typingMode: 'vi', typed: '', startTime: null, done: false, wpm: 0, acc: 100, elapsed: 0, timerId: null };
       runtime.s3 = { comicCount: 1, lanAdviceSolved: false, lanAdviceFeedback: null, lanRisksSelected: {}, lanRisksSolved: false, lanRisksFeedback: null, revealedReasons: {} };
       runtime.s4 = { step: 0, cleared: [false, false, false, false], answeredCorrect: false, wrongChoice: null, feedback: null, mistakes: 0, hopping: false };
-      render();
+      setMascot('happy', 'Đặt lại hành trình rồi! Cùng phiêu lưu lại từ đầu nhé! 🚀');
+      render(true);
     }
   });
 
@@ -1190,10 +1331,11 @@
         advanceStage4();
       } else if (!runtime.s4.answeredCorrect && ['1','2','3','4'].includes(e.key)) {
         const keys = ['A','B','C','D'];
-        handleStage4Option(keys[Number(e.key) - 1]);
+        handleStage4Option(keys[Number(e.key) - 1], null);
       }
     }
   });
 
-  render();
+  initAmbientDecor();
+  render(true);
 })();
