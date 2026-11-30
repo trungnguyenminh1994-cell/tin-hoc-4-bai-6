@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phiêu Lưu Tin Học 4: Cùng Bạn Đến Trường · Bài 6</title>
+  <meta name="description" content="Website trò chơi tương tác học Tin học lớp 4 Bài 6: Sử dụng phần mềm khi được phép. Phân loại phần mềm miễn phí, luyện gõ phím và vượt chướng ngại vật Cùng Bạn Đến Trường.">
+  <meta property="og:title" content="Phiêu Lưu Tin Học 4: Cùng Bạn Đến Trường · Bài 6">
+  <meta property="og:description" content="Trò chơi học tập Tin học lớp 4 (Chủ đề 4: Đạo đức, pháp luật và văn hóa trong môi trường số) dành cho học sinh tiểu học và lớp học tương tác.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='2' width='44' height='44' rx='14' fill='%232563EB'/%3E%3Crect x='9' y='11' width='30' height='20' rx='4' fill='%23FFFFFF'/%3E%3Cpath d='M19 21l3.5 3.5L29.5 17.5' fill='none' stroke='%2315803D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='18' y='33' width='12' height='3.5' rx='1.75' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="th4-skip-link" href="#th4-main">Chuyển đến nội dung chính</a>
+
+  <header class="th4-topbar">
+    <div class="th4-topbar__inner">
+      <button type="button" class="th4-brand" id="th4-brand-home" aria-label="Về trang chủ Bản đồ Phiêu lưu">
+        <svg class="th4-brand__logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="14" fill="#2563EB"/>
+          <rect x="9" y="11" width="30" height="20" rx="4" fill="#FFFFFF"/>
+          <rect x="12" y="14" width="24" height="14" rx="2" fill="#DBEAFE"/>
+          <path d="M19 21l3.5 3.5L29.5 17.5" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="18" y="33" width="12" height="3.5" rx="1.75" fill="#F59E0B"/>
+          <circle cx="38" cy="10" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"/>
+        </svg>
+        <span>
+          <span class="th4-brand__title">Phiêu Lưu Tin Học 4</span>
+          <span class="th4-brand__sub">Bài 6: Sử dụng phần mềm khi được phép</span>
+        </span>
+      </button>
+
+      <div class="th4-hud">
+        <span class="th4-star-pill" aria-live="polite">
+          <svg class="th4-star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z" fill="#F59E0B" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span id="th4-total-stars">0 / 13 sao</span>
+        </span>
+        <button type="button" class="th4-icon-btn" id="th4-btn-mute" aria-pressed="false">🔊 Âm thanh</button>
+        <button type="button" class="th4-icon-btn" id="th4-btn-motion" aria-pressed="false">✨ Hiệu ứng</button>
+        <button type="button" class="th4-icon-btn" id="th4-btn-teacher" aria-pressed="false">👩‍🏫 Giáo viên</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="th4-teacher-bar" id="th4-teacher-bar" aria-label="Thanh điều hướng nhanh cho Giáo viên" hidden>
+    <div class="th4-teacher-bar__inner">
+      <span class="th4-teacher-bar__label">Chế độ Giáo viên: Đã mở khóa tất cả các trạm</span>
+      <div class="th4-teacher-bar__nav" id="th4-teacher-nav"></div>
+    </div>
+  </nav>
+
+  <main id="th4-main" class="th4-main" tabindex="-1"></main>
+
+  <div id="th4-live-region" class="th4-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="th4-footer">
+    <p><strong>Phiêu Lưu Tin Học 4 · Bài 6: Sử dụng phần mềm khi được phép</strong> (Chủ đề 4: Đạo đức, pháp luật và văn hóa trong môi trường số)</p>
+    <p style="margin-top:4px">Tiến độ trò chơi chỉ được lưu cục bộ trên trình duyệt của bạn, không thu thập dữ liệu cá nhân.</p>
+  </footer>
+
+  <script src="assets/js/audio.js"></script>
+  <script src="assets/js/svg-art.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
